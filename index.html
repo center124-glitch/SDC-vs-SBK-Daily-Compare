@@ -62,8 +62,10 @@
 </script>
 
 <!-- ============================================================
-     SDC vs SBK Daily Compare — v8
-     ไฟล์: SDC_SBK_Daily_Compare_v8.html  (คู่กับ Code_SDC_SBK_Daily_v5.gs — ฝั่ง GAS ไม่เปลี่ยน)
+     SDC vs SBK Daily Compare — v9
+     ไฟล์: SDC_SBK_Daily_Compare_v9.html  (คู่กับ Code_SDC_SBK_Daily_v5.gs — ฝั่ง GAS ไม่เปลี่ยน)
+     v9 เปลี่ยนแปลง:
+       • ใบรายงาน: สลับลำดับป้าย ▲▼ ทุกการ์ด (SBK, SDC, MRT, EBM) ให้ "เมื่อวาน" อยู่ก่อน "สัปดาห์ก่อน" และสลับข้อความท้ายใบรายงานให้ตรงกัน
      v8 เปลี่ยนแปลง:
        • ใบรายงาน: ป้าย ▲▼ ทุกช่อง (คน/รถ SBK-SDC, MRT, EBM) มี 2 ป้าย = เทียบสัปดาห์ก่อน + เทียบเมื่อวาน (ไม่มีข้อมูลแสดง "—")
        • ใบรายงาน: การ์ดอัตราส่วน SDC÷SBK ย้ายไปขวาสุด [SBK] [SDC] [อัตราส่วน] และทำให้เด่น (พื้นม่วงเข้ม ตัวเลขขาวใหญ่ ขอบเขียวมะนาว)
@@ -564,7 +566,7 @@
   .rpt-site-name { font-size: 13px; color: #475569; white-space: nowrap; }
   .rpt-site-val { font-family: 'Prompt', sans-serif; font-weight: 700; font-size: 46px; line-height: 1.1; color: #0B1220; margin-top: 4px; white-space: nowrap; letter-spacing: -.01em; }
   .rpt-site-val small { font-family: 'Sarabun', sans-serif; font-weight: 500; font-size: 15px; color: #64748B; margin-left: 6px; }
-  /* v8: ป้ายเทียบ 2 ป้าย (สัปดาห์ก่อน / เมื่อวาน) เรียงลงใต้ตัวเลข ชิดซ้ายทั้งสองการ์ด */
+  /* v8: ป้ายเทียบ 2 ป้าย เรียงลงใต้ตัวเลข ชิดซ้ายทั้งสองการ์ด — v9: เรียง เมื่อวาน (บน) → สัปดาห์ก่อน (ล่าง) */
   .rpt-chips { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 5px; }
   .rpt-chips .rpt-wow { margin: 0; }
   .rpt-wow small { font-family: 'Sarabun', sans-serif; font-weight: 500; font-size: 11.5px; opacity: .85; margin-left: 4px; }
@@ -1437,7 +1439,7 @@
   /* ================================================================
      1) ค่าคงที่ & ข้อมูลตัวอย่าง
      ================================================================ */
-  const APP_VERSION = 'v8';
+  const APP_VERSION = 'v9';
 
   /* Google Sheets ที่ฝังไว้ในโปรแกรม (ผู้ใช้ยังเปลี่ยน URL ได้จากหน้าตั้งค่า ถ้า Deploy ใหม่) */
   const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbypTdPh_wFU4Ou3GiekSN-pjHaJ42ftkE1EkRPMUmsD3Sb2kjFZ-QAalVOaonbhdhkg/exec';
@@ -1815,11 +1817,11 @@
   /** ป้ายเทาเมื่อไม่มีข้อมูลให้เทียบ — ให้ผู้อ่านเห็นว่า "ไม่มีข้อมูล" ไม่ใช่ป้ายหายไปเฉยๆ */
   const rptWowNone = label => `<span class="rpt-wow none">—<small>${escapeHtml(label)}</small></span>`;
 
-  /** ชุดป้ายเทียบ 2 ป้าย: [สัปดาห์ก่อน (หรือ "ครั้งก่อน" ถ้าใช้ข้อมูลสำรอง)] + [เมื่อวาน] */
+  /** ชุดป้ายเทียบ 2 ป้าย (v9: เรียง เมื่อวาน ก่อน): [เมื่อวาน] + [สัปดาห์ก่อน (หรือ "ครั้งก่อน" ถ้าใช้ข้อมูลสำรอง)] */
   function rptChips(cur, weekVal, yestVal, weekLabel) {
     const w = rptWow(cur, weekVal, weekLabel) || rptWowNone(weekLabel);
     const y = rptWow(cur, yestVal, 'เมื่อวาน') || rptWowNone('เมื่อวาน');
-    return `<div class="rpt-chips">${w}${y}</div>`;
+    return `<div class="rpt-chips">${y}${w}</div>`;
   }
 
   /** ข้อมูลของ "เมื่อวาน" (วันที่รายงาน − 1 วัน) — ไม่มีบันทึกคืน null */
@@ -1955,7 +1957,7 @@
           <footer class="rpt-foot">
             <div>
               <div>ข้อมูลประจำ${d ? fmtThaiLong(d) : ' —'}</div>
-              <div>▲▼ เทียบกับ ${weekLabel}: ${bd ? `วัน${DAYS[bd.getDay()].th} ${fmtThaiShort(bd)}` : 'ไม่มีข้อมูล'} · เมื่อวาน: ${yd ? `วัน${DAYS[yd.getDay()].th} ${fmtThaiShort(yd)}` : 'ไม่มีข้อมูล'}</div>
+              <div>▲▼ เทียบกับ เมื่อวาน: ${yd ? `วัน${DAYS[yd.getDay()].th} ${fmtThaiShort(yd)}` : 'ไม่มีข้อมูล'} · ${weekLabel}: ${bd ? `วัน${DAYS[bd.getDay()].th} ${fmtThaiShort(bd)}` : 'ไม่มีข้อมูล'}</div>
               <div>${meta.draft ? '<b style="color:#B45309">สถานะ: ฉบับร่าง (ยังไม่บันทึก)</b>' : meta.savedAt ? `บันทึกข้อมูลเมื่อ ${fmtThaiShort(meta.savedAt)} ${fmtTime(meta.savedAt)} น.${meta.pending ? ' (รอส่งขึ้น Google Sheets)' : ''}` : ''}${meta.draft || meta.savedAt ? ' · ' : ''}จัดทำรายงานเมื่อ ${fmtThaiShort(now)} ${fmtTime(now)} น.</div>
             </div>
             <div class="rpt-foot-brand"><img class="logo-img" src="${REPORT_LOGO_URI}" alt="">SDC vs SBK Daily Compare</div>
